@@ -421,6 +421,14 @@ input,select,textarea{font-family:inherit}
       </div>
       <div id="w-milestone-body"></div>
     </div>
+    <!-- Daily Practice videos -->
+    <div style="background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+      <div style="font-weight:700;font-size:14px;color:#1B3A5C;margin-bottom:8px">▶️ Workout Videos</div>
+      <div class="flex" style="gap:8px">
+        <button onclick="openPractice('strength')" style="flex:1;background:#C2503A;color:#fff;border:none;border-radius:10px;padding:13px 0;font-size:14px;font-weight:700;cursor:pointer">🏋️ Strength</button>
+        <button onclick="openPractice('yoga')" style="flex:1;background:#2F6657;color:#fff;border:none;border-radius:10px;padding:13px 0;font-size:14px;font-weight:700;cursor:pointer">🧘 Yoga</button>
+      </div>
+    </div>
     <div style="font-size:12px;color:#6B7280;margin-bottom:10px">Your core workout rotation</div>
     <div id="w-main-cards"></div>
     <div style="font-weight:800;font-size:15px;color:#111827;margin-top:20px;margin-bottom:3px">Bonus Workouts</div>
@@ -1131,6 +1139,16 @@ input,select,textarea{font-family:inherit}
       <div style="flex:1;min-width:0">
         <div style="color:#fff;font-weight:800;font-size:16px">Breath Work to Center and Calm</div>
         <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:2px;line-height:1.4">Box breathing, 4-7-8, or a moment of prayer — whenever you need it</div>
+      </div>
+      <div style="color:#fff;font-size:20px">→</div>
+    </button>
+
+    <!-- Meditation videos (Daily Practice) -->
+    <button onclick="openPractice('meditation')" style="width:100%;background:linear-gradient(135deg,#4F577C,#7B6EA6);border:none;border-radius:16px;padding:16px 18px;text-align:left;box-shadow:0 3px 10px rgba(0,0,0,.15);margin-bottom:14px;cursor:pointer;display:flex;align-items:center;gap:14px">
+      <div style="font-size:32px;line-height:1">🧘</div>
+      <div style="flex:1;min-width:0">
+        <div style="color:#fff;font-weight:800;font-size:16px">Meditation Videos</div>
+        <div style="color:rgba(255,255,255,.85);font-size:12px;margin-top:2px;line-height:1.4">Today's meditation, marked in your check-in when you finish</div>
       </div>
       <div style="color:#fff;font-size:20px">→</div>
     </button>
@@ -2594,6 +2612,7 @@ const FOOD_DB = {
     {name:"Mediterranean Lemon Chicken Bowl",   cal:769,protein:58,carbs:73,fat:27,fiber:0, ref:"Recipe 62"},
     {name:"Lisa's Buddha Bowl",                 cal:760,protein:25,carbs:105,fat:25,fiber:19,ref:"Bento"},
     {name:"Street Corn Inspired Beef Bowls with Roasted Sweet Potatoes", cal:450,protein:35,carbs:48,fat:15,fiber:7, ref:"Recipe 67"},
+    {name:"One Pot Creamy Shrimp Pasta",         cal:720,protein:42,carbs:69,fat:31,fiber:4, ref:"Recipe 68"},
   ],
   snacks:[
     {name:"1 oz Nuts + Piece of Fruit",         cal:200,protein:5, carbs:22,fat:14,fiber:3, ref:"Snack"},
@@ -5831,6 +5850,49 @@ const RECIPES = [
       { type: "note", text: "Adapted from a Reel Lisa shared, which listed the components and steps without exact amounts or a stated serving size throughout — the can of corn size, the 4-serving yield, and the nutrition below are all estimates. The dressing is also saved separately as its own recipe (Creamy Lime-Chili Yogurt Dressing, Recipe Dressing C) for use on other salads." }
     ],
     nutrients: { cal: 450, protein: "35g", carbs: "48g", fat: "15g", fiber: 7, notes: "Estimate — amounts not stated in the Reel; divided across 4 servings", itemLabel: "Street Corn Inspired Beef Bowls with Roasted Sweet Potatoes" }
+  },
+  {
+    id: "recipe68",
+    number: "68",
+    name: "One Pot Creamy Shrimp Pasta",
+    stars: 0,
+    cookNight: false,
+    serves: "2 generous, or 3 smaller bowls",
+    meta: "Prep: 10 min | Cook: ~15 min",
+    description: "Spaghetti, shrimp, cherry tomatoes, spinach, and red onion cooked in one pot with tomato paste, pesto, heavy cream, and chicken bone broth, finished with lemon and plenty of parmesan.",
+    ingredients: [
+      "8 oz spaghetti",
+      "1 cup shrimp, peeled and deveined (about 8 oz, estimated)",
+      "½ cup diced red onion",
+      "1 cup cherry tomatoes, halved",
+      "1 cup roughly chopped spinach",
+      "¼ cup tomato paste",
+      "2 tbsp pesto",
+      "½ cup heavy cream",
+      "3 cups chicken bone broth",
+      "1 tbsp olive oil (seen in the video, estimated)",
+      "1 tsp Italian seasoning (estimated)",
+      "Salt and black pepper, to taste",
+      "Squeeze of lemon, to finish",
+      "Grated or shredded parmesan, generously, to finish",
+      "Fresh parsley or basil, torn, to finish (seen in the video, optional)"
+    ],
+    instructions: [
+      "Assemble in the pot: arrange the spaghetti in a large Dutch oven or deep skillet. Add shrimp, red onion, cherry tomatoes, spinach, tomato paste, pesto, heavy cream, chicken bone broth, olive oil, Italian seasoning, salt, and pepper.",
+      "Simmer: cook over medium heat, stirring occasionally to keep the noodles from sticking, until the sauce thickens and the spaghetti is cooked, about 12–15 minutes (estimated). If the pasta needs more time and the pot looks dry, add a splash of broth or water.",
+      "Protect the shrimp: after about 10 minutes of simmering, lift the shrimp out to a plate so they don't overcook. Return them to the pot at the end just to warm through.",
+      "Finish and serve: squeeze lemon over the pasta, toss, and top generously with parmesan and fresh herbs. Serve immediately."
+    ],
+    makeAhead: [
+      "This one is best cooked fresh — the pasta keeps absorbing sauce as it sits.",
+      "Sunday prep: dice the red onion, halve the tomatoes, chop the spinach, and portion the tomato paste and pesto into small containers. Keep shrimp refrigerated and use within 1–2 days, or thaw frozen shrimp the night before.",
+      "Leftovers keep up to 2 days refrigerated; reheat gently on the stove with a splash of broth or cream to loosen the sauce. Add fresh lemon and parmesan after reheating."
+    ],
+    variations: [],
+    notes: [
+      { type: "note", text: "Adapted from a Reel Lisa shared, which listed the components and steps without exact amounts or a stated serving size throughout — the cook time, several quantities, and the nutrition below are all estimates. The video showed 2 generous bowls or 3 smaller ones; nutrition below is calculated for 3 smaller bowls — scale up by about half again per serving if splitting into 2." }
+    ],
+    nutrients: { cal: 720, protein: "42g", carbs: "69g", fat: "31g", fiber: 4, notes: "Estimate — amounts not stated in the Reel; based on 3 smaller bowls", itemLabel: "One Pot Creamy Shrimp Pasta" }
   }
 ];
 
@@ -6956,9 +7018,12 @@ function showModule(mod){
 const PRACTICE_METS = {yoga:2.5, strength:3.5}; // same calorie formula as calcWorkoutCals()
 let practiceReady = false; // true once saved data is loaded, so nothing is overwritten
 
-function openPracticeFrame(){
+// Shortcut from another module: opens straight to yoga, strength or meditation
+function openPractice(cat){ showScreen("screen-practice"); openPracticeFrame(cat); }
+
+function openPracticeFrame(cat){
   const f=document.createElement("iframe");
-  f.src="DailyPractice.html"; f.title="Daily Practice videos";
+  f.src="DailyPractice.html"+(cat?"?cat="+cat:""); f.title="Daily Practice videos";
   f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write";
   f.allowFullscreen=true;
   f.style.cssText="display:block;width:100%;height:100%;border:0";
@@ -8265,7 +8330,8 @@ const FOOD_LINK_MAP = {
   "Overnight Oats Formula (2-2-1-1)": {type:"recipe", id:"recipe65"},
   "Tupperware Frittata": {type:"recipe", id:"recipe66"},
   "Emergency Smoothie Pack": {type:"smoothie", id:"smoothie-emergency-pack"},
-  "Street Corn Inspired Beef Bowls with Roasted Sweet Potatoes": {type:"recipe", id:"recipe67"}
+  "Street Corn Inspired Beef Bowls with Roasted Sweet Potatoes": {type:"recipe", id:"recipe67"},
+  "One Pot Creamy Shrimp Pasta": {type:"recipe", id:"recipe68"}
 };
 function hasFullRecipe(f){ return !!((f.ingredients&&f.ingredients.length) || (f.instructions&&f.instructions.length)); }
 

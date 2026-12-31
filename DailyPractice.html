@@ -110,6 +110,8 @@ try{
   const s = JSON.parse(localStorage.getItem(KEY));
   if(s && Array.isArray(s.videos)) state = Object.assign(state, s);
 }catch(e){}
+const asked = new URLSearchParams(location.search).get('cat'); /* e.g. ?cat=meditation from the Wellness app */
+if(CATEGORIES.some(c=>c.id===asked)) state.cat = asked;
 if(!CATEGORIES.some(c=>c.id===state.cat)) state.cat = CATEGORIES[0].id;
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; }
