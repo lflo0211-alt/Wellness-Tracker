@@ -21,12 +21,14 @@
 [data-cat="meditation"]{--sky:#dfe2ee;--hill1:#b1b7d3;--hill2:#878fb8;--sun:#f6e3b8}
 [data-cat="strength"]{--sky:#f1e1d8;--hill1:#d9b09c;--hill2:#b9826c;--sun:#ef9f72}
 @media (prefers-color-scheme:dark){
-  :root{--bg:#151a18;--card:#1f2623;--text:#e9efeb;--soft:#a3b0aa;--line:#343e39;
+  :root:not(.embed){--bg:#151a18;--card:#1f2623;--text:#e9efeb;--soft:#a3b0aa;--line:#343e39;
     --accent:#93cbb8;--on-accent:#10211b;--danger:#f09a8c;
     --sky:#24332d;--hill1:#33493f;--hill2:#466357;--sun:#d9ad70}
-  [data-cat="meditation"]{--sky:#262a3c;--hill1:#393f5b;--hill2:#4f577c;--sun:#ddcb9c}
-  [data-cat="strength"]{--sky:#3a2a24;--hill1:#583c31;--hill2:#7a5343;--sun:#d98a60}
+  :root:not(.embed) [data-cat="meditation"]{--sky:#262a3c;--hill1:#393f5b;--hill2:#4f577c;--sun:#ddcb9c}
+  :root:not(.embed) [data-cat="strength"]{--sky:#3a2a24;--hill1:#583c31;--hill2:#7a5343;--sun:#d98a60}
 }
+.embed{color-scheme:light}
+.embed main{padding-top:20px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;min-height:100vh;min-height:100dvh}
@@ -62,6 +64,10 @@ button{border:0;background:none;cursor:pointer;min-height:44px}
 .frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 label{display:block;font-weight:600;font-size:15px;margin:18px 0 6px}
+textarea{width:100%;min-height:180px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:12px 14px;font:inherit;font-size:16px}
+.two{display:flex;justify-content:center;flex-wrap:wrap;gap:0 8px;margin-top:4px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.scale button{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:50px;font-weight:600}
 input,select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:17px}
 .status{margin-top:14px;min-height:24px;font-size:15px;color:var(--soft)}
 .status.bad{color:var(--danger)}
@@ -108,6 +114,19 @@ if(!CATEGORIES.some(c=>c.id===state.cat)) state.cat = CATEGORIES[0].id;
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); canSave = true; }
   catch(e){ canSave = false; }
+}
+
+/* ---------- Link to the Wellness app ----------
+   Finished videos wait in this queue; the Wellness app logs them and empties it. */
+const QUEUE = 'dailyPractice.queue';
+const EMBED = window.parent !== window;
+if(EMBED) document.documentElement.classList.add('embed');
+function sendToWellness(item){
+  try{
+    let q = []; try{ q = JSON.parse(localStorage.getItem(QUEUE)) || []; }catch(e){}
+    q.push(item); localStorage.setItem(QUEUE, JSON.stringify(q));
+  }catch(e){ canSave = false; return; }
+  if(EMBED) try{ window.parent.postMessage({type:'dailyPractice'}, location.origin); }catch(e){}
 }
 
 /* ---------- Helpers ---------- */
@@ -242,6 +261,7 @@ function home(moveFocus){
       el('h2',{}, 'No '+catName(cat).toLowerCase()+' videos yet'),
       el('p',{class:'meta'}, 'Add one you already like and it will be waiting here.'),
       el('button',{class:'primary',onclick(){ add(cat); }}, 'Add a video'))));
+    kids.push(moveLinks());
   }
   if(!canSave) kids.push(el('p',{class:'note',role:'alert'}, 'Changes can\u2019t be saved in this browser. Private browsing may be on.'));
   show(cat,false,...kids);
@@ -262,7 +282,59 @@ function library(cat, current, others){
   return el('section',{class:'section'},
     el('ul',{class:'rows'}, row(current), ...others.map(row)),
     el('p',{class:'note'}, 'Tap a video to make it today\u2019s.'),
-    el('button',{class:'text center',onclick(){ add(cat); }}, 'Add a video'));
+    el('button',{class:'text center',onclick(){ add(cat); }}, 'Add a video'),
+    moveLinks());
+}
+
+/* ---------- Move the video list between Safari and a Home Screen app ---------- */
+function moveLinks(){
+  const status = el('p',{class:'status',role:'status',style:'text-align:center'});
+  return el('div',{},
+    el('div',{class:'two'},
+      el('button',{class:'text',onclick(){ copyList(status); }}, 'Copy my list'),
+      el('button',{class:'text',onclick:pasteList}, 'Paste a list')),
+    status);
+}
+function listText(){
+  const clean = t => String(t||'').replace(/[|\r\n]+/g,' ').trim();
+  return state.videos.map(v=>[v.cat,clean(v.title),clean(v.by),v.secs||0,'https://youtu.be/'+v.id].join(' | ')).join('\n');
+}
+function copyList(status){
+  const n = state.videos.length;
+  const ok = ()=>{ status.textContent = 'Copied all '+n+' videos. Now tap Paste a list in the other app.'; };
+  const manual = ()=>{
+    const t = el('textarea',{'aria-label':'Your video list',readonly:true}); t.value = listText();
+    status.replaceChildren('Select all of this text and copy it:', t); t.focus(); t.select();
+  };
+  if(!n){ status.textContent = 'There are no videos to copy yet.'; return; }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(listText()).then(ok, manual);
+  else manual();
+}
+function pasteList(){
+  const cat = state.cat;
+  const box = el('textarea',{id:'list',autocapitalize:'off',autocomplete:'off',spellcheck:'false'});
+  const status = el('p',{class:'status',role:'status'});
+  show(cat,false,
+    el('div',{class:'bar'}, el('button',{class:'text',onclick(){ home(true); }}, 'Cancel')),
+    el('h1',{}, 'Paste a list'),
+    el('p',{class:'meta'}, 'In the other app, open My videos and tap Copy my list. Then paste it here.'),
+    el('label',{for:'list'}, 'Copied list'), box, status,
+    el('button',{class:'primary',onclick(){
+      let added=0, had=0;
+      box.value.split(/\r?\n/).forEach(line=>{
+        const f = line.split('|').map(x=>x.trim());
+        const id = f.length===5 && CATEGORIES.some(c=>c.id===f[0]) ? videoId(f[4]) : null;
+        if(!id) return;
+        if(state.videos.some(v=>v.id===id)){ had++; return; }
+        state.videos.push({id,cat:f[0],title:f[1].slice(0,140)||catName(f[0])+' video',by:f[2],secs:Number(f[3])||0}); added++;
+      });
+      if(!added && !had){ status.className='status bad'; status.textContent='No videos found. Paste the whole list from Copy my list.'; return; }
+      save(); listOpen=true; home(true);
+      const note = app.querySelector('.two + .status');
+      const msg = added ? 'Added '+added+' video'+(added===1?'':'s')+'.' : 'You already have all of these.';
+      if(note) note.textContent = msg;
+    }}, 'Add these videos'));
+  box.focus();
 }
 
 function play(v){
@@ -270,11 +342,19 @@ function play(v){
   const status = el('p',{class:'status',role:'status'}, 'Loading\u2026');
   const help = el('div',{});
   let finished = false;
-  const finish = ()=>{ if(finished) return; finished=true; stopPlayer(); done(v); };
+  /* Count time actually watched: skipping ahead or pausing adds nothing */
+  let watched = 0, lastPos = null, lastClock = 0, sample = ()=>{};
+  const finish = atEnd=>{
+    if(finished) return; finished=true;
+    sample(); stopPlayer();
+    const total = v.secs||0;
+    const secs = atEnd===true && total && watched>=total*0.9 ? total : Math.round(watched);
+    if(secs>=60 || (total && total<60 && secs===total)) done(v,secs); else tooShort(v);
+  };
   show(v.cat, true,
     el('div',{class:'bar'},
       el('button',{class:'text',onclick(){ home(true); }}, 'Close'),
-      el('button',{class:'text',onclick:finish}, 'I\u2019m done')),
+      el('button',{class:'text',onclick(){ finish(false); }}, 'I\u2019m done')),
     frame,
     el('div',{class:'info'}, el('h1',{style:'font-size:22px;margin-top:18px'}, v.title), el('p',{class:'meta'}, meta(v)), status, help));
   focusHeading();
@@ -284,12 +364,19 @@ function play(v){
       if(info.secs && info.secs!==v.secs){ v.secs=info.secs; save(); }
       p.playVideo();
       /* Close just before the end so YouTube's suggestions never appear */
+      sample = ()=>{
+        let pos; try{ pos=p.getCurrentTime()||0; }catch(e){ return; }
+        const clock=Date.now();
+        if(lastPos!==null && pos>lastPos) watched += Math.min(pos-lastPos, (clock-lastClock)/1000+0.5);
+        lastPos=pos; lastClock=clock;
+      };
       ticker = setInterval(()=>{
+        sample();
         const total=p.getDuration(), now=p.getCurrentTime();
-        if(total>5 && now>=total-0.6 && p.getPlayerState()===1) finish();
+        if(total>5 && now>=total-0.6 && p.getPlayerState()===1) finish(true);
       },200);
     },
-    ended:finish,
+    ended(){ finish(true); },
     error(code){
       stopPlayer(); frame.hidden = true;
       document.body.classList.remove('playing');
@@ -301,15 +388,37 @@ function play(v){
   });
 }
 
-function done(v){
-  /* Kept so finished videos can later log to Workout Tracker / Mindfulness */
-  state.done.push({date:today(), at:new Date().toISOString(), id:v.id, cat:v.cat, title:v.title, secs:v.secs||0});
-  save();
+function leaveFullscreen(){
   if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+}
+function tooShort(v){
+  leaveFullscreen();
   show(v.cat,false, el('div',{class:'finish'}, scene(),
-    el('h1',{}, 'Practice complete'),
-    el('p',{class:'meta'}, 'Carry the calm with you.'),
+    el('h1',{}, 'Another time'),
+    el('p',{class:'meta'}, 'That was under a minute, so nothing was logged.'),
     el('button',{class:'primary',onclick(){ home(true); }}, 'Done')));
+  focusHeading();
+}
+function done(v,secs){
+  const at = new Date().toISOString();
+  const item = {uid:at+'-'+v.id, date:today(), at, id:v.id, cat:v.cat, title:v.title, secs};
+  state.done.push(item);
+  save();
+  sendToWellness({type:'done', ...item});
+  leaveFullscreen();
+  const where = v.cat==='meditation' ? 'Meditation is marked for today.' : minutes(secs)+' added to your workouts.';
+  const thanks = [el('h1',{}, 'Practice complete'),
+    el('p',{class:'meta'}, EMBED ? where : 'Carry the calm with you.')];
+  if(v.cat==='strength'){
+    const rate = n => el('button',{'aria-label':n+' out of 10',onclick(){
+      item.intensity=n; save(); sendToWellness({type:'rate', uid:item.uid, intensity:n}); home(true);
+    }}, String(n));
+    thanks.push(el('h2',{style:'font-size:18px;margin-top:28px'}, 'How hard was that?'),
+      el('p',{class:'meta'}, '1 is very easy, 10 is all you had.'),
+      el('div',{class:'scale'}, ...[1,2,3,4,5,6,7,8,9,10].map(rate)),
+      el('button',{class:'text center',onclick(){ home(true); }}, 'Skip'));
+  }else thanks.push(el('button',{class:'primary',onclick(){ home(true); }}, 'Done'));
+  show(v.cat,false, el('div',{class:'finish'}, scene(), ...thanks));
   focusHeading();
 }
 
